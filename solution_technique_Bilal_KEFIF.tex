@@ -1,0 +1,142 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{titlesec}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\geometry{margin=2.5cm}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+\title{Solution Technique - Application de Gestion de Planning}
+\author{Bilal Kefif - ENSIIE}
+\date{2 juin 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Ce document présente la solution technique retenue pour le développement d'une application de gestion de planning pour une pharmacie. L’objectif principal est de proposer un logiciel simple, sécurisé, fonctionnel et évolutif. Une refonte graphique ainsi qu’une mise en réseau de la base de données sont envisagées pour le futur.
+
+\section{Technologies utilisées actuellement}
+
+\subsection{Langage et Framework}
+\begin{itemize}[label=--]
+    \item \textbf{Python 3} : langage principal utilisé pour le développement de l'application.
+    \item \textbf{PyQt5} : framework graphique pour la création de l'interface utilisateur.
+    \item \textbf{SQLite} : base de données locale pour stocker les informations.
+    \item \textbf{bcrypt} : pour le hachage sécurisé des mots de passe.
+\end{itemize}
+
+\subsection{Rôles et accès}
+Trois types d'utilisateurs sont pris en charge :
+\begin{itemize}[label=--]
+    \item \textbf{Employé} : gère uniquement son planning.
+    \item \textbf{Gérant} : gère les comptes employés et leurs plannings.
+    \item \textbf{Administrateur} : gère tous les utilisateurs sauf les autres admins.
+\end{itemize}
+
+\subsection{Connexion sécurisée}
+Une interface de connexion sécurisée est en place avec hachage des mots de passe via \texttt{bcrypt}. Seuls les gérants ont accès à l'administration du planning.
+
+\section{Installation}
+
+L'application est packagée en un fichier \texttt{.exe} via Inno Setup. Aucune installation de Python n’est requise sur le poste utilisateur.
+
+\section{Besoins exprimés par le client}
+
+Le client souhaite développer un logiciel de gestion simple pour gérer le planning de chaque employé (8 en tout), en prenant en compte leurs congés, arrêts maladie et toute autre modification de planning. Le gérant de la pharmacie sera le seul à pouvoir accéder à ce logiciel et donc à modifier les plannings.
+
+Il aimerait pouvoir utiliser ce logiciel sur l’ordinateur de la pharmacie, son ordinateur personnel à son domicile, et sur son Mac (si ce n’est pas trop compliqué).
+
+Le client souhaite que le logiciel ait :
+\begin{itemize}
+    \item une interface de connexion pour éviter que quelqu’un d’autre ne modifie les plannings / heures de travail ;
+    \item un planning central, qui fonctionne comme un calendrier (avec les jours fériés, etc.), où l’on peut consulter les heures de travail prévues pour chaque employé ;
+    \item chaque mois, un récapitulatif envoyé (par mail ou sur le logiciel) avec le nombre d’heures de travail, le nombre de jours de congé et le nombre de jours d’arrêt maladie de chaque employé ;
+    \item un mail envoyé aux employés avec leur planning pour le mois à venir.
+\end{itemize}
+
+\section{Fonctionnalités spécifiques demandées}
+
+\begin{itemize}[label=--]
+    \item \textbf{Planning visuel} sous forme de calendrier hebdomadaire ou mensuel, intégrant les jours fériés.
+    \item \textbf{Gestion des absences} : congés, arrêts maladie, absences exceptionnelles.
+    \item \textbf{Récapitulatif automatique mensuel} :
+    \begin{itemize}
+        \item Pour le gérant : nombre d'heures travaillées, jours de congés, arrêts maladie par employé.
+        \item Pour chaque employé : export PDF ou envoi mail de son planning mensuel.
+    \end{itemize}
+    \item \textbf{Accès sécurisé et restreint} au gérant uniquement.
+    \item \textbf{Compatibilité Windows prioritaire}, version Mac envisageable si simple à déployer.
+\end{itemize}
+
+\section{Perspectives d’évolution}
+
+\subsection{Base de données partagée sur le réseau local (Wi-Fi)}
+Permettre à tous les postes d’accéder à une base unique via le LAN.
+
+\textbf{Étapes prévues} :
+\begin{enumerate}
+    \item Héberger SQLite via un serveur intermédiaire (Flask ou FastAPI)
+    \item Convertir les requêtes locales en requêtes HTTP
+    \item Déployer ce serveur sur un PC central ou un Raspberry Pi
+    \item Configurer les clients pour pointer vers l’adresse IP locale
+\end{enumerate}
+
+\textbf{Avantages} :
+\begin{itemize}
+    \item Synchronisation en temps réel des plannings
+    \item Réduction des erreurs liées aux fichiers locaux non partagés
+\end{itemize}
+
+\subsection{Refonte graphique}
+Deux pistes :
+\begin{itemize}[label=--]
+    \item Utiliser PySide6 ou CustomTkinter pour un rendu moderne
+    \item Créer une version web (HTML/CSS/JS + Flask)
+    \item Rester dans la même interface graphique mais améliorer l'expérience utilisateur (ou passer à PyQt6 pour une meilleure compatibilité)
+\end{itemize}
+
+\subsection{Autres améliorations possibles}
+\begin{itemize}[label=--]
+    \item Notifications d’événements
+    \item Export PDF du planning
+    \item Collaboration multi-utilisateur en temps réel (WebSocket ou polling)
+    \item Mise en place d'une extension pour MacOs
+\end{itemize}
+
+\section{Répartition du temps estimé par tâche}
+
+\begin{longtable}{|p{10cm}|c|}
+\hline
+\textbf{Tâche} & \textbf{Temps estimé} \\
+\hline
+Spécification / cadrage technique & 2h \\
+\hline
+Conception de la base de données (SQLite) & 1h \\
+\hline
+Développement backend (gestion utilisateurs, plannings) & 4h \\
+\hline
+Développement de l’interface graphique (PyQt) & 6h \\
+\hline
+Gestion des rôles et accès (employé, gérant, admin) & 3h \\
+\hline
+Génération de l’exécutable (.exe) & 1h \\
+\hline
+Rédaction de la solution technique & 2h \\
+\hline
+Tests et validation de la V1 & 1h \\
+\hline
+\textbf{Total estimé} & \textbf{20h} \\
+\hline
+\end{longtable}
+
+\textbf{Temps réellement passé pour produire la V1 complète (développement + solution technique)} : 10h.
+
+\end{document}
